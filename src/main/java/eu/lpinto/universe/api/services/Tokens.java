@@ -3,6 +3,7 @@ package eu.lpinto.universe.api.services;
 import eu.lpinto.universe.api.dto.Errors;
 import eu.lpinto.universe.api.dts.UserDTS;
 import eu.lpinto.universe.controllers.TokenController;
+import eu.lpinto.universe.controllers.exceptions.AccountDeletedException;
 import eu.lpinto.universe.controllers.exceptions.PreConditionException;
 import eu.lpinto.universe.persistence.entities.Token;
 import eu.lpinto.universe.persistence.entities.User;
@@ -41,6 +42,8 @@ public class Tokens extends AbstractService {
             result.put("user_id", String.valueOf(newToken.getUser().getId()));
 
             return ok(result);
+        } catch (AccountDeletedException ex) {
+            return response(Response.Status.GONE, new Errors("account", "deleted"));
         } catch (PreConditionException ex) {
             return unprocessableEntity(new Errors(ex.getErrors()));
         } catch (RuntimeException ex) {

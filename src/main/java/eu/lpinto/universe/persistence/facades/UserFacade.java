@@ -49,21 +49,15 @@ public class UserFacade extends AbstractFacade<User> {
     }
 
     public User findByEmail(final String email) {
-        try {
-            return (User) em.createNamedQuery("User.findByEmail").setParameter("email", email).getSingleResult();
-        } catch (NoResultException ex) {
-            return null;
-        }
-    }
+        /*
+         * Tolerate legacy duplicate-email rows: getSingleResult() would throw NonUniqueResultException
+         * (a RuntimeException) and surface as a 500 on login. Take the first match instead.
+         */
+        List<User> users = em.createNamedQuery("User.findByEmail", User.class)
+                .setParameter("email", email)
+                .getResultList();
 
-    public User findByEmailAndEnable(final String email) {
-        try {
-            return (User) em.createQuery("Select u FROM User u WHERE u.email = :email AND u.deleted IS NULL")
-                    .setParameter("email", email)
-                    .getSingleResult();
-        } catch (NoResultException ex) {
-            return null;
-        }
+        return users.isEmpty() ? null : users.get(0);
     }
 
     @Override
