@@ -65,21 +65,31 @@ public class UserController extends AbstractControllerCRUD<User> {
                 imageController.create(entity.getId(), options, newImage);
                 entity.setCurrentAvatar(newImage);
             }
+        } catch (RuntimeException ex) {
+            super.delete(userID, options, entity.getId());
+            throw ex;
+        }
 
-            /*
-             * Email validation
-             */
-            if (entity.getBaseUrl() != null) {
+        /*
+         * Email validation - best effort.
+         *
+         * Sending the validation email (SMTP) or persisting the validation record must never
+         * abort registration: an email-infrastructure outage previously bubbled up as a generic
+         * HTTP 500 and, worse, rolled the freshly created account back. Log and carry on so the
+         * user is created; the address can be validated later.
+         */
+        if (entity.getBaseUrl() != null) {
+            try {
                 EmailValidation newEmailValidation = new EmailValidation(entity.getEmail(), entity.getBaseUrl(), entity.getName());
                 emailValidationFacade.create(newEmailValidation);
                 newEmailValidation.setCode();
                 emailValidationFacade.edit(newEmailValidation);
 
                 emailController.sendValidation((String) options.get("locale"), entity.getEmail(), entity.getName(), newEmailValidation.getUrl());
+            } catch (RuntimeException | PreConditionException ex) {
+                Logger.getLogger(UserController.class.getName()).log(Level.SEVERE,
+                        "User " + entity.getId() + " was created but the validation email step failed; continuing without aborting signup.", ex);
             }
-        } catch (RuntimeException ex) {
-            super.delete(userID, options, entity.getId());
-            throw ex;
         }
     }
 
