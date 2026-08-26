@@ -92,10 +92,18 @@ public class AccessTokenValidation implements ContainerRequestFilter, ContainerR
                                 .entity(new FaultDTO("104", "Unknown access token")).build());
 
                     } else {
-                        requestContext.getHeaders().add(USER_ID, String.valueOf(user.getId()));
+                        /*
+                         * putSingle, NOT add: every controller reads the caller's
+                         * identity from this header via @HeaderParam, which binds
+                         * to the FIRST value in the list. Appending would leave a
+                         * client-supplied "userID" ahead of ours and let any
+                         * authenticated caller act as any other user — the GOD
+                         * header below was already defended this way.
+                         */
+                        requestContext.getHeaders().putSingle(USER_ID, String.valueOf(user.getId()));
 
                         if (user.getGod() != null && user.getGod()) {
-                            requestContext.getHeaders().add(GOD, "true");
+                            requestContext.getHeaders().putSingle(GOD, "true");
 
                         } else if (requestContext.getHeaders().containsKey(UniverseFundamentals.AUTH_GOD)) {
                             requestContext.getHeaders().remove(UniverseFundamentals.AUTH_GOD);
@@ -178,7 +186,9 @@ public class AccessTokenValidation implements ContainerRequestFilter, ContainerR
         List<String> hack = queryParameters.get("userhack");
 
         if (hack != null && !hack.isEmpty() && hack.contains("admin") && service[0].contains("localhost")) {
-            requestContext.getHeaders().add(USER_ID, ADMIN_ID);
+            // putSingle for the same reason as the authenticated path above: a
+            // client-supplied "userID" header must never take precedence.
+            requestContext.getHeaders().putSingle(USER_ID, ADMIN_ID);
             return true;
         }
 

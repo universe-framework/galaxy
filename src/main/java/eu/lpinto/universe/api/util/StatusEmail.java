@@ -299,7 +299,7 @@ public class StatusEmail implements Runnable {
         if(headers != null && headers.getRequestHeaders() != null) {
             Map<String, String> headersAux = new HashMap<>(headers.getRequestHeaders().size());
             headers.getRequestHeaders().entrySet().forEach((e) -> {
-                headersAux.put(e.getKey(), String.valueOf(e.getValue()));
+                headersAux.put(e.getKey(), redactHeader(e.getKey(), String.valueOf(e.getValue())));
             });
 
             this.headers = headersAux;
@@ -341,5 +341,27 @@ public class StatusEmail implements Runnable {
         String className;
         String line;
         String html;
+    }
+
+    /**
+     * Never put a credential in an email. The exception report renders every
+     * request header verbatim, so an Authorization line would put a live Bearer
+     * token in an unencrypted mailbox — and this report is only ever generated
+     * while someone is debugging, which is exactly when it would happen.
+     */
+    private static String redactHeader(final String name, final String value) {
+        if(name == null) {
+            return value;
+        }
+
+        String lower = name.toLowerCase(java.util.Locale.ROOT);
+
+        if(lower.equals("authorization") || lower.equals("cookie") || lower.equals("set-cookie")
+           || lower.equals("proxy-authorization") || lower.contains("api-key") || lower.contains("apikey")
+           || lower.equals("x-auth-token")) {
+            return "[redacted]";
+        }
+
+        return value;
     }
 }
