@@ -49,6 +49,11 @@ public class UserController extends AbstractControllerCRUD<User> {
      */
     @Override
     public void doCreate(Long userID, Map<String, Object> options, User entity) throws UnknownIdException, PermissionDeniedException, PreConditionException {
+        User savedUser = getFacade().findByEmail(entity.getEmail());
+
+        if (savedUser != null) {
+            throw new PreConditionException("email", "used");
+        }
 
         Image newImage = null;
 
@@ -152,7 +157,7 @@ public class UserController extends AbstractControllerCRUD<User> {
             return null;
         }
 
-        for(final String key : keys) {
+        for (final String key : keys) {
             if (key == null) {
                 continue;
             }
