@@ -13,6 +13,7 @@ import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -71,6 +72,8 @@ public class OrganizationController extends AbstractControllerCRUD<Organization>
             throw new UnexpectedException("Missing company id");
         }
 
+        newOrganization.setRegion(regionOf(newOrganization.getCountry(), newOrganization.getRegion()));
+
         /*
          * Method Body
          */
@@ -122,7 +125,13 @@ public class OrganizationController extends AbstractControllerCRUD<Organization>
     }
 
     @Override
-    public void doUpdate(final Long userID, final Map<String, Object> options, Organization newOrganization) {
+    public void doUpdate(final Long userID, final Map<String, Object> options, Organization newOrganization) throws PreConditionException {
+        /* A client that does not know the region sends none: the organization keeps its region. An empty region removes it. */
+        boolean keepRegion = newOrganization.getRegion() == null;
+
+        if (false == keepRegion) {
+            newOrganization.setRegion(regionOf(newOrganization.getCountry(), newOrganization.getRegion()));
+        }
 
         try {
             Organization savedOrganization = super.doRetrieve(userID, options, newOrganization.getId());
@@ -135,6 +144,10 @@ public class OrganizationController extends AbstractControllerCRUD<Organization>
                 newOrganization.setEnable(savedOrganization.getEnable());
             }
 
+            if (keepRegion) {
+                newOrganization.setRegion(savedOrganization.getRegion());
+            }
+
             newOrganization.setExternalID(savedOrganization.getExternalID());
             newOrganization.setCompany(savedOrganization.getCompany());
 
@@ -143,6 +156,28 @@ public class OrganizationController extends AbstractControllerCRUD<Organization>
         } catch (UnknownIdException | PreConditionException ex) {
             Logger.getLogger(OrganizationController.class.getName()).log(Level.SEVERE, null, ex);
         }
+    }
+
+    /*
+     * The region of an organization is the ISO 3166-2 code of a subdivision of its country, such as PT-20 for the Azores
+     * or PT-30 for Madeira. An empty region is no region.
+     */
+    static String regionOf(final String country, final String region) throws PreConditionException {
+        if (region == null || region.trim().isEmpty()) {
+            return null;
+        }
+
+        String code = region.trim().toUpperCase(Locale.ROOT);
+
+        if (false == code.matches("[A-Z]{2}-[A-Z0-9]{1,3}")) {
+            throw new PreConditionException("region", "must be an ISO 3166-2 code, such as PT-20");
+        }
+
+        if (country != null && false == country.trim().isEmpty() && false == code.startsWith(country.trim().toUpperCase(Locale.ROOT) + "-")) {
+            throw new PreConditionException("region", "must be a region of the country " + country.trim());
+        }
+
+        return code;
     }
 
     @Override

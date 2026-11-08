@@ -18,7 +18,7 @@ public class OrganizationDTS extends AbstractDTS<Organization, OrganizationDTO> 
         if (entity == null) {
             return null;
         } else if (entity.isFull()) {
-            return new OrganizationDTO(
+            return withRegion(entity, new OrganizationDTO(
                     entity.getCountry(),
                     entity.getClientID(),
                     entity.getClientSecret(),
@@ -37,10 +37,10 @@ public class OrganizationDTS extends AbstractDTS<Organization, OrganizationDTO> 
                     AbstractDTS.toApiID(entity.getSelectedAvatar()),
                     AbstractDTS.toApiID(entity.getAvatars()),
                     entity.getCustomField()
-            );
+            ));
 
         } else {
-            return new OrganizationDTO(
+            return withRegion(entity, new OrganizationDTO(
                     entity.getCountry(),
                     entity.getClientID(),
                     entity.getClientSecret(),
@@ -59,7 +59,7 @@ public class OrganizationDTS extends AbstractDTS<Organization, OrganizationDTO> 
                     AbstractDTS.toApiID(entity.getSelectedAvatar()),
                     null,
                     entity.getCustomField()
-            );
+            ));
         }
     }
 
@@ -74,7 +74,7 @@ public class OrganizationDTS extends AbstractDTS<Organization, OrganizationDTO> 
 
     @Override
     protected Organization buildEntity(OrganizationDTO dto) {
-        return new Organization(
+        Organization entity = new Organization(
                 dto.getCountry(),
                 dto.getClientID(),
                 dto.getClientSecret(),
@@ -99,5 +99,15 @@ public class OrganizationDTS extends AbstractDTS<Organization, OrganizationDTO> 
                 UserDTS.T.toDomain(dto.getUpdater()),
                 dto.getUpdated(),
                 dto.getId());
+
+        entity.setRegion(dto.getRegion());
+
+        return entity;
+    }
+
+    private static OrganizationDTO withRegion(final Organization entity, final OrganizationDTO dto) {
+        dto.setRegion(entity.getRegion());
+
+        return dto;
     }
 }

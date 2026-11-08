@@ -20,6 +20,9 @@ public class Organization extends AbstractEntity implements Serializable, Univer
 
     private String country;
 
+    /* The ISO 3166-2 code of the subdivision of the country, such as PT-20 for the Azores; null when there is none */
+    private String region;
+
     private String clientID; //0
 
     private String clientSecret; //0
@@ -122,6 +125,14 @@ public class Organization extends AbstractEntity implements Serializable, Univer
 
     public void setCountry(String country) {
         this.country = country;
+    }
+
+    public String getRegion() {
+        return region;
+    }
+
+    public void setRegion(String region) {
+        this.region = region;
     }
 
     public String getClientID() {

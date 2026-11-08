@@ -13,6 +13,7 @@ public class OrganizationDTO extends AbstractDTO implements Serializable {
     public static final long serialVersionUID = 1L;
 
     private String country;
+    private String region;
     private String clientID; //0
     private String clientSecret; //0
     private Boolean enable;
@@ -73,6 +74,14 @@ public class OrganizationDTO extends AbstractDTO implements Serializable {
 
     public void setCountry(String country) {
         this.country = country;
+    }
+
+    public String getRegion() {
+        return region;
+    }
+
+    public void setRegion(String region) {
+        this.region = region;
     }
 
     public String getClientID() {
