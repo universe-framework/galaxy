@@ -7,7 +7,7 @@ import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import eu.lpinto.universe.util.UniverseProperties;
+import eu.lpinto.universe.util.UniverseFundamentals;
 import javax.ws.rs.ext.ContextResolver;
 import javax.ws.rs.ext.Provider;
 
@@ -44,7 +44,11 @@ public class JacksonConfigurator implements ContextResolver<ObjectMapper> {
         mapper.registerModule(new JavaTimeModule());
 
         /* DEV */
-        if (UniverseProperties.VERSION.indexOf("SNAPSHOT") > 1) {
+        if (UniverseFundamentals.HOST != null && (
+                UniverseFundamentals.HOST.contains("//localhost") ||
+                UniverseFundamentals.HOST.contains("//dev.") ||
+                UniverseFundamentals.HOST.contains("//demo.")
+        )) {
             mapper.enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY);
             mapper.enable(SerializationFeature.INDENT_OUTPUT);
             mapper.enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);

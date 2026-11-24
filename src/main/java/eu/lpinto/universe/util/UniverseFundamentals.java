@@ -2,6 +2,7 @@ package eu.lpinto.universe.util;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -18,6 +19,7 @@ public final class UniverseFundamentals {
     static public final String ENV;
     static public final String HOST;
     static public final String VERSION;
+    static public final Calendar DEPLOY = Calendar.getInstance();
 
     static public final Integer DEFAULT_PLAN;
     static public final String IMPORTS_FOLDER;
