@@ -19,7 +19,7 @@ public final class UniverseFundamentals {
     static public final String ENV;
     static public final String HOST;
     static public final String VERSION;
-    static public final Calendar DEPLOY = Calendar.getInstance();
+    static public final Calendar DEPLOY;
 
     static public final Integer DEFAULT_PLAN;
     static public final String IMPORTS_FOLDER;
@@ -120,6 +120,7 @@ public final class UniverseFundamentals {
 
             HOST = properties.getProperty("HOST");
             VERSION = properties.getProperty("VERSION");
+            DEPLOY = Calendar.getInstance();
 
             /*
              * Erroes

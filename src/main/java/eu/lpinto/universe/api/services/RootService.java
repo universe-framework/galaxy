@@ -22,7 +22,7 @@ public class RootService {
         result.put("application", UniverseFundamentals.APP_NAME);
         result.put("base-url", "/" + UniverseFundamentals.REST_BASE_URI);
         result.put("version", UniverseFundamentals.VERSION);
-        result.put("deploy", new SimpleDateFormat("yyyy.MM.dd HH:mm zzz").format(UniverseFundamentals.DEPLOY));
+        result.put("deploy", new SimpleDateFormat("yyyy.MM.dd HH:mm zzz").format(UniverseFundamentals.DEPLOY.getTime()));
         result.put("build", "BUILD-ID");
     }
 
