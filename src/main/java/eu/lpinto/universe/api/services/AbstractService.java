@@ -31,6 +31,12 @@ public abstract class AbstractService {
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractService.class);
 
     /*
+     * Options that identify the caller: they come from the access token only, never from the query parameters.
+     */
+    private static final String USER_OPTION = "user";
+    private static final Set<String> IDENTITY_OPTIONS = new HashSet<>(Arrays.asList(USER_OPTION, UniverseFundamentals.AUTH_USER_ID, UniverseFundamentals.AUTH_GOD));
+
+    /*
      * Logger
      */
     protected static Logger getLogger() {
@@ -181,15 +187,12 @@ public abstract class AbstractService {
 
     protected Map<String, Object> buildOptions(final Map<String, Object> options, final UriInfo uriInfo, final Long userID, HttpHeaders headers) {
         options.put("startMillis", System.currentTimeMillis());
-        options.put("request", UUID.randomUUID().toString());
-
-        options.put("user", userID);
-        options.put("url", uriInfo.getRequestUri());
+        options.put("service.start", System.currentTimeMillis());
 
         MultivaluedMap<String, String> queryParameters = uriInfo.getQueryParameters();
         queryParameters.keySet().forEach(key -> {
             List<String> values = queryParameters.get(key);
-            if (values != null && !values.isEmpty()) {
+            if (!IDENTITY_OPTIONS.contains(key) && values != null && !values.isEmpty()) {
                 if (values.size() == 1) {
                     options.put(key, toType(values.get(0)));
                 } else {
@@ -208,7 +211,10 @@ public abstract class AbstractService {
             });
         }
 
-        options.put("service.start", System.currentTimeMillis());
+        /* Put last, so that nothing sent in the request replaces the authenticated user */
+        options.put(USER_OPTION, userID);
+        options.put("request", UUID.randomUUID().toString());
+        options.put("url", uriInfo.getRequestUri());
 
         return options;
     }

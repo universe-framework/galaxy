@@ -68,6 +68,17 @@ public class AccessTokenValidation implements ContainerRequestFilter, ContainerR
     @Override
     public void filter(final ContainerRequestContext requestContext) {
         String bearerToken = requestContext.getHeaderString(AUTHORIZATION_HEADER);
+        if (requestContext.getHeaders().containsKey("user")) {
+            requestContext.getHeaders().remove("user");
+        }
+        
+        if (requestContext.getHeaders().containsKey(USER_ID)) {
+            requestContext.getHeaders().remove(USER_ID);
+        }
+
+        if (requestContext.getHeaders().containsKey(GOD)) {
+            requestContext.getHeaders().remove(GOD);
+        }
 
         if (bearerToken != null && !bearerToken.isEmpty()) {
 
@@ -96,9 +107,6 @@ public class AccessTokenValidation implements ContainerRequestFilter, ContainerR
 
                         if (user.getGod() != null && user.getGod()) {
                             requestContext.getHeaders().add(GOD, "true");
-
-                        } else if (requestContext.getHeaders().containsKey(UniverseFundamentals.AUTH_GOD)) {
-                            requestContext.getHeaders().remove(UniverseFundamentals.AUTH_GOD);
                         }
                     }
                 }
@@ -165,7 +173,7 @@ public class AccessTokenValidation implements ContainerRequestFilter, ContainerR
         String serviceKey = service[1];
 
         if ((DMZ_ENDPOINTS.get(serviceKey) != null && DMZ_ENDPOINTS.get(serviceKey).equals(method))
-            || service[1].endsWith("csv")) {
+                || service[1].endsWith("csv")) {
             return true; // dmz endpoint + operation
         }
 
