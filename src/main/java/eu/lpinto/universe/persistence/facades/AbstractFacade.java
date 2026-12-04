@@ -7,7 +7,11 @@ import eu.lpinto.universe.controllers.exceptions.UnexpectedException;
 import eu.lpinto.universe.persistence.entities.AbstractEntity;
 import eu.lpinto.universe.util.UniverseFundamentals;
 import java.text.ParseException;
-import java.util.*;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
+import java.util.List;
+import java.util.Map;
 import javax.persistence.EntityManager;
 
 /**
@@ -34,7 +38,7 @@ public abstract class AbstractFacade<T> implements Facade<T> {
     public void execute(String query) {
         try {
             getEntityManager().createNativeQuery(query).executeUpdate();
-        } catch(Exception ex) {
+        } catch (Exception ex) {
             throw new UnexpectedException(ex.getMessage());
         }
     }
@@ -52,7 +56,7 @@ public abstract class AbstractFacade<T> implements Facade<T> {
 
     @Override
     public T retrieve(final Long id) throws PreConditionException {
-        if(id == null) {
+        if (id == null) {
             throw new IllegalArgumentException("Cannot perform a retrieve for " + this.entityClass.getSimpleName() + " with id [null]");
         }
 
@@ -78,11 +82,11 @@ public abstract class AbstractFacade<T> implements Facade<T> {
 
     @Override
     public void create(final List<T> entities) throws PreConditionException {
-        if(entities == null || entities.isEmpty()) {
+        if (entities == null || entities.isEmpty()) {
             return;
         }
 
-        for(T entity : entities) {
+        for (T entity : entities) {
             create(entity);
         }
     }
@@ -94,22 +98,22 @@ public abstract class AbstractFacade<T> implements Facade<T> {
 
     @Override
     public void create(final T entity, Map<String, Object> options) throws PreConditionException {
-        if(entity == null) {
+        if (entity == null) {
             throw new IllegalArgumentException("Cannot create a new " + this.entityClass.getCanonicalName() + " with [null] object");
         }
 
-        if(entity instanceof AbstractEntity) {
+        if (entity instanceof AbstractEntity) {
             AbstractEntity abstractEntity = (AbstractEntity) entity;
 
             Calendar newNow = options == null || options.get("now") == null
                               ? new GregorianCalendar()
                               : (Calendar) options.get("now");
 
-            if(abstractEntity.getCreated() == null) {
+            if (abstractEntity.getCreated() == null) {
                 abstractEntity.setCreated(newNow);
             }
 
-            if(abstractEntity.getUpdated() == null) {
+            if (abstractEntity.getUpdated() == null) {
                 abstractEntity.setUpdated(abstractEntity.getCreated());
             }
 
@@ -118,6 +122,14 @@ public abstract class AbstractFacade<T> implements Facade<T> {
 
         getEntityManager().persist(entity);
         getEntityManager().flush();
+    }
+
+    public void createNoFlush(final T entity, Map<String, Object> options) throws PreConditionException {
+        if (entity == null) {
+            throw new IllegalArgumentException("Cannot create a new " + this.entityClass.getCanonicalName() + " with [null] object");
+        }
+
+        getEntityManager().persist(entity);
     }
 
     @Override
@@ -143,7 +155,7 @@ public abstract class AbstractFacade<T> implements Facade<T> {
 
     protected Calendar fromText(Object str) {
         Calendar appointmentStartedAfter = Calendar.getInstance();
-        if(str != null) {
+        if (str != null) {
             try {
                 ISO8601DateFormat df = new ISO8601DateFormat();
                 String after = str.toString();
@@ -151,7 +163,7 @@ public abstract class AbstractFacade<T> implements Facade<T> {
 
                 appointmentStartedAfter.setTime(appointmentStartedAfterAux);
                 return appointmentStartedAfter;
-            } catch(ParseException ex) {
+            } catch (ParseException ex) {
                 //
             }
         }
