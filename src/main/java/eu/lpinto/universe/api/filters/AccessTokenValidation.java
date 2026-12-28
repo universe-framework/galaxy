@@ -5,7 +5,6 @@ import eu.lpinto.universe.persistence.entities.User;
 import eu.lpinto.universe.persistence.facades.UserFacade;
 import eu.lpinto.universe.util.UniverseFundamentals;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import javax.annotation.Priority;
 import javax.ejb.EJB;
@@ -14,7 +13,6 @@ import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.container.ContainerResponseContext;
 import javax.ws.rs.container.ContainerResponseFilter;
-import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.Provider;
 
@@ -35,7 +33,6 @@ public class AccessTokenValidation implements ContainerRequestFilter, ContainerR
 
     private static final String AUTHORIZATION_HEADER = "Authorization";
     private static final String BEARER = "Bearer ";
-    private static final String ADMIN_ID = "0";
     private static final Map<String, String> DMZ_ENDPOINTS;
 
     static {
@@ -145,7 +142,6 @@ public class AccessTokenValidation implements ContainerRequestFilter, ContainerR
      */
     private static boolean dmz(final ContainerRequestContext requestContext) {
         String absolutePath = requestContext.getUriInfo().getAbsolutePath().toString();
-        MultivaluedMap<String, String> queryParameters = requestContext.getUriInfo().getQueryParameters();
         String method = requestContext.getRequest().getMethod();
 
         if (method.equals("OPTIONS")) {
@@ -172,8 +168,7 @@ public class AccessTokenValidation implements ContainerRequestFilter, ContainerR
 
         String serviceKey = service[1];
 
-        if ((DMZ_ENDPOINTS.get(serviceKey) != null && DMZ_ENDPOINTS.get(serviceKey).equals(method))
-                || service[1].endsWith("csv")) {
+        if (DMZ_ENDPOINTS.get(serviceKey) != null && DMZ_ENDPOINTS.get(serviceKey).equals(method)) {
             return true; // dmz endpoint + operation
         }
 
@@ -181,13 +176,6 @@ public class AccessTokenValidation implements ContainerRequestFilter, ContainerR
 
         if (service[1].contains("/") && (DMZ_ENDPOINTS.get(serviceKey) != null && DMZ_ENDPOINTS.get(serviceKey).equals(method))) {
             return true; // dmz endpoint/* + operation
-        }
-
-        List<String> hack = queryParameters.get("userhack");
-
-        if (hack != null && !hack.isEmpty() && hack.contains("admin") && service[0].contains("localhost")) {
-            requestContext.getHeaders().add(USER_ID, ADMIN_ID);
-            return true;
         }
 
         return false;
