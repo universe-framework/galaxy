@@ -1,11 +1,13 @@
 package eu.lpinto.universe.controllers;
 
 import eu.lpinto.universe.controllers.exceptions.PreConditionException;
+import eu.lpinto.universe.persistence.entities.EmailValidation;
 import eu.lpinto.universe.persistence.entities.User;
 import eu.lpinto.universe.persistence.facades.EmailValidationFacade;
 import eu.lpinto.universe.persistence.facades.TokenFacade;
 import eu.lpinto.universe.persistence.facades.UserFacade;
 import java.util.HashMap;
+import javax.ejb.SessionContext;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -13,8 +15,10 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -40,6 +44,9 @@ public class UserControllerTest {
     @Mock
     private EmailValidationFacade emailValidationFacade;
 
+    @Mock
+    private SessionContext sessionContext;
+
     @InjectMocks
     private UserController controller;
 
@@ -64,6 +71,42 @@ public class UserControllerTest {
         controller.doCreate(null, new HashMap<>(), newUser);
 
         verify(facade).create(newUser);
-        verifyNoInteractions(emailController, emailValidationFacade, imageController);
+        verifyNoInteractions(emailController, emailValidationFacade, imageController, sessionContext);
+    }
+
+    @Test
+    public void createIsRolledBackWhenTheEmailValidationFails() throws Exception {
+        RuntimeException failure = new RuntimeException("database is down");
+        doThrow(failure).when(emailValidationFacade).create(any(EmailValidation.class));
+
+        assertSame(failure, assertThrows(RuntimeException.class, () -> controller.doCreate(null, new HashMap<>(), userToValidate())));
+
+        verify(sessionContext).setRollbackOnly();
+        verifyNoInteractions(emailController);
+    }
+
+    @Test
+    public void createIsRolledBackWhenTheEmailValidationIsRefused() throws Exception {
+        PreConditionException failure = new PreConditionException("smtp address", "cannot be missing");
+        doThrow(failure).when(emailValidationFacade).create(any(EmailValidation.class));
+
+        assertSame(failure, assertThrows(PreConditionException.class, () -> controller.doCreate(null, new HashMap<>(), userToValidate())));
+
+        verify(sessionContext).setRollbackOnly();
+    }
+
+    @Test
+    public void createKeepsTheOriginalErrorWithoutATransaction() throws Exception {
+        RuntimeException failure = new RuntimeException("database is down");
+        doThrow(failure).when(emailValidationFacade).create(any(EmailValidation.class));
+        doThrow(new IllegalStateException("no transaction")).when(sessionContext).setRollbackOnly();
+
+        assertSame(failure, assertThrows(RuntimeException.class, () -> controller.doCreate(null, new HashMap<>(), userToValidate())));
+    }
+
+    private static User userToValidate() {
+        User user = new User(EMAIL, "secret", "Ana");
+        user.setBaseUrl("http://localhost");
+        return user;
     }
 }

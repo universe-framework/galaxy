@@ -14,7 +14,9 @@ import java.util.Calendar;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.annotation.Resource;
 import javax.ejb.EJB;
+import javax.ejb.SessionContext;
 import javax.ejb.Stateless;
 
 /**
@@ -39,6 +41,9 @@ public class UserController extends AbstractControllerCRUD<User> {
 
     @EJB
     private EmailValidationFacade emailValidationFacade;
+
+    @Resource
+    private SessionContext sessionContext;
 
     public UserController() {
         super(User.class.getCanonicalName());
@@ -82,9 +87,21 @@ public class UserController extends AbstractControllerCRUD<User> {
 
                 emailController.sendValidation((String) options.get("locale"), entity.getEmail(), entity.getName(), newEmailValidation.getUrl());
             }
-        } catch (RuntimeException ex) {
-            super.delete(userID, options, entity.getId());
+        } catch (RuntimeException | UnknownIdException | PermissionDeniedException | PreConditionException ex) {
+            undoCreate(ex);
             throw ex;
+        }
+    }
+
+    /*
+     * Rolls back the transaction, so that a failed registration does not leave a user that blocks the email address.
+     */
+    private void undoCreate(final Exception cause) {
+        try {
+            sessionContext.setRollbackOnly();
+
+        } catch (IllegalStateException ex) { // no transaction to roll back: keep the original error
+            cause.addSuppressed(ex);
         }
     }
 
