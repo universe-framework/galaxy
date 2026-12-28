@@ -127,6 +127,10 @@ public class EmployeeFacade extends AbstractFacade<Employee> {
             newEmployee.setCompany(savedEmployee.getCompany());
         }
 
+        if(savedEmployee.getUser() != null) {
+            newEmployee.setUser(savedEmployee.getUser());
+        }
+
         //The code below is to get the name of the employee with that id since the name doesnt come down
         if(savedEmployee.getName() != null) {
             String name = savedEmployee.getName();
