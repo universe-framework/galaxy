@@ -51,6 +51,11 @@ public class ImageService extends AbstractServiceCRUD<eu.lpinto.universe.persist
                            final @HeaderParam("U-Entity-Id") Long entityID,
                            MultipartFormDataInput input) throws IOException {
 
+        if (entityName != null && !entityName.matches("[A-Za-z0-9_-]+")) {
+            asyncResponse.resume(unprocessableEntity("U-Entity", "invalid"));
+            return;
+        }
+
         Map<String, List<InputPart>> uploadForm = input.getFormDataMap();
 
         // Get file data to save
@@ -132,7 +137,7 @@ public class ImageService extends AbstractServiceCRUD<eu.lpinto.universe.persist
         return newImage;
     }
 
-    private String getFileName(MultivaluedMap<String, String> header) {
+    static String getFileName(MultivaluedMap<String, String> header) {
 
         String[] contentDisposition = header.getFirst("Content-Disposition").split(";");
 
@@ -143,7 +148,7 @@ public class ImageService extends AbstractServiceCRUD<eu.lpinto.universe.persist
                 String[] name = filename.split("=");
 
                 String finalFileName = name[1].trim().replaceAll("\"", "");
-                return finalFileName;
+                return finalFileName.substring(Math.max(finalFileName.lastIndexOf('/'), finalFileName.lastIndexOf('\\')) + 1);
             }
         }
         return "unknown";
