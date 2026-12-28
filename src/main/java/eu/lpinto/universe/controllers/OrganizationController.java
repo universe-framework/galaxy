@@ -211,6 +211,10 @@ public class OrganizationController extends AbstractControllerCRUD<Organization>
 
     @Override
     public Boolean assertPremissionsUpdateDelete(Long userID, Organization entity) throws PermissionDeniedException {
+        if (false == isMember(userID, entity.getId())) {
+            throw new PermissionDeniedException();
+        }
+
         try {
             Organization savedOrganization = super.doRetrieve(userID, new HashMap<>(0), entity.getId());
             if (savedOrganization.getEnable() == true) {
@@ -222,6 +226,13 @@ public class OrganizationController extends AbstractControllerCRUD<Organization>
             Logger.getLogger(OrganizationController.class.getName()).log(Level.SEVERE, null, ex);
         }
         return true;
+    }
+
+    private boolean isMember(final Long userID, final Long organizationID) {
+        return userID != null
+               && (isSystemAdmin(userID)
+                   || userFacade.isGod(userID)
+                   || false == workerFacade.findByOrganizationAndUser(organizationID, userID).isEmpty());
     }
 
     /*
