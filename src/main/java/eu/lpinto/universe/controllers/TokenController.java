@@ -6,6 +6,8 @@ import eu.lpinto.universe.persistence.entities.Token;
 import eu.lpinto.universe.persistence.entities.User;
 import eu.lpinto.universe.persistence.facades.TokenFacade;
 import eu.lpinto.universe.persistence.facades.UserFacade;
+import java.math.BigInteger;
+import java.security.SecureRandom;
 import javax.ejb.EJB;
 import javax.ejb.Stateless;
 
@@ -23,13 +25,13 @@ public class TokenController {
     @EJB
     private UserFacade userFacade;
 
-    static final String SALT = "eu.lpinto.star.TokenController";
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /*
      * Custom controller services
      */
     public Token login(final User user) throws PreConditionException {
-        String accessToken = Digest.getSHA(user.getId() + "." + String.valueOf(System.currentTimeMillis()), SALT);
+        String accessToken = String.format("%0128x", new BigInteger(512, RANDOM));
 
         if (user.getEmail() == null || user.getEmail().isEmpty()) {
             throw new PreConditionException("user", "Missing email");
