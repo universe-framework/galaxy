@@ -13,6 +13,7 @@ import eu.lpinto.universe.util.UniverseFundamentals;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.UriInfo;
@@ -26,6 +27,7 @@ import org.slf4j.LoggerFactory;
 public class StatusEmail implements Runnable {
 
     static private final Logger LOGGER = LoggerFactory.getLogger(StatusEmail.class);
+    static private final String REDACTED = "[redacted]";
 
     /*
      * Public send Exeption Email
@@ -302,11 +304,11 @@ public class StatusEmail implements Runnable {
                 headersAux.put(e.getKey(), String.valueOf(e.getValue()));
             });
 
-            this.headers = headersAux;
+            this.headers = redactCredentials(headersAux, REDACTED);
         }
 
         this.ex = ex;
-        this.options = options;
+        this.options = redactCredentials(options, REDACTED);
         this.dto = dto;
     }
 
@@ -317,8 +319,8 @@ public class StatusEmail implements Runnable {
                        final Object dto) {
         this.ex = ex;
         this.uriInfo = uriInfo;
-        this.headers = headers;
-        this.options = options;
+        this.headers = redactCredentials(headers, REDACTED);
+        this.options = redactCredentials(options, REDACTED);
         this.dto = dto;
     }
 
@@ -330,6 +332,33 @@ public class StatusEmail implements Runnable {
         if(headers != null && headers.containsKey("Referer") && !headers.get("Referer").contains("localhost") && !headers.get("Referer").contains("dev")) {
             sendExceptionEmailAux(ex, uriInfo, headers, options, dto);
         }
+    }
+
+    /*
+     * Credentials never go in an email: whoever reads the mailbox could use them.
+     * The options need it too, because AbstractService.buildOptions copies the request headers into them.
+     */
+    private static <V> Map<String, V> redactCredentials(final Map<String, V> values, final V redacted) {
+        if(values == null) {
+            return null;
+        }
+
+        Map<String, V> result = new HashMap<>(values);
+        result.replaceAll((name, value) -> isCredential(name) ? redacted : value);
+
+        return result;
+    }
+
+    private static boolean isCredential(final String header) {
+        if(header == null) {
+            return false;
+        }
+
+        String name = header.toLowerCase(Locale.ROOT);
+
+        return name.equals("authorization") || name.equals("proxy-authorization")
+               || name.equals("cookie") || name.equals("set-cookie")
+               || name.equals("x-auth-token") || name.contains("api-key") || name.contains("apikey");
     }
 
     /*
