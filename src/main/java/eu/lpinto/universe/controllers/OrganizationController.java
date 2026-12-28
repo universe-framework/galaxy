@@ -153,8 +153,8 @@ public class OrganizationController extends AbstractControllerCRUD<Organization>
 
             super.doUpdate(userID, options, newOrganization);
 
-        } catch (UnknownIdException | PreConditionException ex) {
-            Logger.getLogger(OrganizationController.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (UnknownIdException ex) {
+            throw new PreConditionException("id", "Unknown");
         }
     }
 

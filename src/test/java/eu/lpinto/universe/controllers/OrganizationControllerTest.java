@@ -1,14 +1,52 @@
 package eu.lpinto.universe.controllers;
 
 import eu.lpinto.universe.controllers.exceptions.PreConditionException;
+import eu.lpinto.universe.persistence.entities.Organization;
+import eu.lpinto.universe.persistence.facades.OrganizationFacade;
+import java.util.HashMap;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@RunWith(MockitoJUnitRunner.class)
 public class OrganizationControllerTest {
+
+    @Mock
+    private OrganizationFacade facade;
+
+    @InjectMocks
+    private OrganizationController controller;
+
+    @Test
+    public void updateSavesTheOrganization() throws Exception {
+        Organization organization = new Organization(1L);
+        when(facade.retrieve(1L)).thenReturn(new Organization(1L));
+
+        controller.doUpdate(2L, new HashMap<>(), organization);
+
+        verify(facade).edit(organization);
+    }
+
+    @Test
+    public void updateReportsARefusedSave() throws Exception {
+        Organization organization = new Organization(1L);
+        PreConditionException refusal = new PreConditionException("name", "used");
+        when(facade.retrieve(1L)).thenReturn(new Organization(1L));
+        doThrow(refusal).when(facade).edit(organization);
+
+        assertSame(refusal, assertThrows(PreConditionException.class, () -> controller.doUpdate(2L, new HashMap<>(), organization)));
+    }
 
     @Test
     public void emptyRegionIsNoRegion() throws PreConditionException {
