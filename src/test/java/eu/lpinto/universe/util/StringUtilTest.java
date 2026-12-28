@@ -52,6 +52,38 @@ public class StringUtilTest {
     }
 
     @Test
+    public void buildStringKeepsTheDayOfACalendarFilledByField() {
+        Calendar calendar = new GregorianCalendar(UTC);
+        calendar.clear();
+        calendar.set(2026, Calendar.MARCH, 5, 23, 30);
+
+        assertEquals("2026-03-06", StringUtil.buildString(calendar, TimeZone.getTimeZone("GMT+02:00")));
+    }
+
+    @Test
+    public void buildStringTimeKeepsTheTimeOfACalendarFilledByField() {
+        Calendar calendar = new GregorianCalendar(UTC);
+        calendar.clear();
+        calendar.set(2026, Calendar.MARCH, 5, 23, 30);
+
+        assertEquals("01:30", StringUtil.buildStringTime(calendar, TimeZone.getTimeZone("GMT+02:00")));
+    }
+
+    @Test
+    public void buildStringTimeUsesTwoDigits() {
+        Calendar calendar = new GregorianCalendar(UTC);
+        calendar.setTime(Date.from(Instant.parse("2026-03-05T09:05:00Z")));
+
+        assertEquals("09:05", StringUtil.buildStringTime(calendar, UTC));
+    }
+
+    @Test
+    public void buildStringTimeOfADateUsesThe24HourClock() {
+        assertEquals("15:05", StringUtil.buildStringTime(new GregorianCalendar(2026, Calendar.MARCH, 5, 15, 5).getTime()));
+        assertEquals("00:05", StringUtil.buildStringTime(new GregorianCalendar(2026, Calendar.MARCH, 5, 0, 5).getTime()));
+    }
+
+    @Test
     public void toAsciiRemovesAccents() {
         assertEquals("Joao Acores cao", StringUtil.toAscii("Jo\u00e3o A\u00e7ores c\u00e3o"));
     }
