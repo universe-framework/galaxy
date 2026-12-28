@@ -66,6 +66,12 @@ public class UserFacade extends AbstractFacade<User> {
         }
     }
 
+    public boolean isGod(final Long userID) {
+        User user = em.find(User.class, userID);
+
+        return user != null && Boolean.TRUE.equals(user.getGod());
+    }
+
     @Override
     protected EntityManager getEntityManager() {
         return em;

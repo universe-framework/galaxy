@@ -178,7 +178,7 @@ public class WorkerController extends AbstractControllerCRUD<Worker> {
      */
     @Override
     public Boolean assertPremissionsCreate(Long userID, Worker entity) throws PermissionDeniedException {
-        return true;
+        return isAdministrator(userID, entity.getOrganization());
     }
 
     @Override
@@ -188,6 +188,17 @@ public class WorkerController extends AbstractControllerCRUD<Worker> {
 
     @Override
     public Boolean assertPremissionsUpdateDelete(Long userID, Worker entity) throws PermissionDeniedException {
-        return true;
+        return isAdministrator(userID, entity.getOrganization());
+    }
+
+    public boolean isAdministrator(final Long userID, final Organization organization) {
+        if(userID == null || organization == null) {
+            return false;
+        }
+
+        return isSystemAdmin(userID)
+               || userFacade.isGod(userID)
+               || facade.findByOrganizationAndUser(organization.getId(), userID).stream()
+                       .anyMatch(worker -> worker.getRole() == WorkerProfile.ADMIN);
     }
 }

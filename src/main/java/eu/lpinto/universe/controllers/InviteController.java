@@ -131,6 +131,11 @@ public class InviteController extends AbstractControllerCRUD<Invite> {
     }
 
     @Override
+    public Boolean assertPremissionsCreate(final Long userID, final Invite entity) throws PermissionDeniedException {
+        return workerController.isAdministrator(userID, entity.getOrganization());
+    }
+
+    @Override
     public InviteFacade getFacade() {
         return facade;
     }
