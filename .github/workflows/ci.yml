@@ -36,4 +36,4 @@ jobs:
         run: mvn -B -ntp -f .spark/pom.xml install
 
       - name: Verify
-        run: mvn -B -ntp -s .github/maven-settings.xml verify
+        run: mvn -B -ntp verify
