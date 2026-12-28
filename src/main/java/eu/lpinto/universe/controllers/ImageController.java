@@ -59,6 +59,10 @@ public class ImageController extends AbstractControllerCRUD<Image> {
         String entityID = subsUrls[length - 2];
         String entityType = subsUrls[length - 3];
 
+        if ("..".equals(entityType) || "..".equals(entityID)) {
+            throw new PreConditionException("url", "invalid");
+        }
+
         delete(entityType + "/" + entityID + "/" + fileName);
 
         super.doDelete(userID, options, savedEntity);
