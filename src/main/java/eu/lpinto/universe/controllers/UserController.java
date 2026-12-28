@@ -93,7 +93,7 @@ public class UserController extends AbstractControllerCRUD<User> {
         Image newImage = null;
 
         try {
-            User savedUser = doRetrieve(userID, options, userID);
+            User savedUser = doRetrieve(userID, options, entity.getId());
 
             if (entity.getCurrentAvatar() != null) {
                 if (savedUser.getCurrentAvatar() != null) {
