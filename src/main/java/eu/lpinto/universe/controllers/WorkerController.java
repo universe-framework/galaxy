@@ -50,6 +50,16 @@ public class WorkerController extends AbstractControllerCRUD<Worker> {
     }
 
     @Override
+    public List<Worker> find(final Long userID, final Map<String, Object> options) throws PermissionDeniedException, PreConditionException {
+        if(options.containsKey("organization") && false == options.containsKey("me")
+           && false == isMember(userID, (Long) options.get("organization"))) {
+            throw new PermissionDeniedException();
+        }
+
+        return super.find(userID, options);
+    }
+
+    @Override
     public void doCreate(final Long userID, final Map<String, Object> options, Worker newWorker) throws PreConditionException, UnknownIdException, PermissionDeniedException {
 
         String password = newWorker.getAddress();
@@ -176,6 +186,13 @@ public class WorkerController extends AbstractControllerCRUD<Worker> {
     /*
      * Helpers
      */
+    private boolean isMember(final Long userID, final Long organizationID) {
+        return userID != null
+               && (isSystemAdmin(userID)
+                   || userFacade.isGod(userID)
+                   || false == facade.findByOrganizationAndUser(organizationID, userID).isEmpty());
+    }
+
     @Override
     public Boolean assertPremissionsCreate(Long userID, Worker entity) throws PermissionDeniedException {
         return true;
@@ -183,7 +200,7 @@ public class WorkerController extends AbstractControllerCRUD<Worker> {
 
     @Override
     public Boolean assertPremissionsRead(Long userID, Worker entity) throws PermissionDeniedException {
-        return true;
+        return entity == null || isMember(userID, entity.getOrganization().getId());
     }
 
     @Override
