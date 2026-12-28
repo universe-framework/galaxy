@@ -10,6 +10,8 @@ import eu.lpinto.universe.persistence.entities.User;
 import eu.lpinto.universe.persistence.facades.EmailValidationFacade;
 import eu.lpinto.universe.persistence.facades.TokenFacade;
 import eu.lpinto.universe.persistence.facades.UserFacade;
+import java.math.BigInteger;
+import java.security.SecureRandom;
 import java.util.Calendar;
 import java.util.Map;
 import java.util.logging.Level;
@@ -24,6 +26,8 @@ import javax.ejb.Stateless;
  */
 @Stateless
 public class UserController extends AbstractControllerCRUD<User> {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     @EJB
     private UserFacade facade;
@@ -250,7 +254,7 @@ public class UserController extends AbstractControllerCRUD<User> {
     public void recoverPassword(final String lang, final String email) throws PreConditionException {
         try {
             User user = retrieveByEmailINTERNAL(email);
-            String newPassword = "" + Calendar.getInstance().getTimeInMillis();
+            String newPassword = new BigInteger(80, RANDOM).toString(32);
             user.setPassword(Digest.getSHA(newPassword));
             facade.edit(user);
 
