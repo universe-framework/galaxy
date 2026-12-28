@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The parent POM (spark 2.5.2) is not on Maven Central: install it from its public repository.
+      - uses: actions/checkout@v7
+        with:
+          repository: universe-framework/spark
+          ref: 26efc6a09be01807466c970c685d6a45a5a81835
+          path: .spark
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+          cache-dependency-path: pom.xml
+
+      - name: Install the parent POM
+        run: mvn -B -ntp -f .spark/pom.xml install
+
+      - name: Verify
+        run: mvn -B -ntp -s .github/maven-settings.xml verify
