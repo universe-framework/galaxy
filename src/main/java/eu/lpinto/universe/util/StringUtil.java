@@ -82,8 +82,7 @@ public final class StringUtil {
     }
 
     static public String buildString(final Calendar calendar, TimeZone tz) {
-        Calendar aux = (Calendar) calendar.clone();
-        aux.setTimeZone(tz);
+        Calendar aux = inTimeZone(calendar, tz);
 
         return "" + aux.get(Calendar.YEAR)
                + "-" + String.format("%02d", aux.get(Calendar.MONTH) + 1)
@@ -99,14 +98,21 @@ public final class StringUtil {
     }
 
     static public String buildStringTime(final Calendar calendar, TimeZone tz) {
-        Calendar aux = (Calendar) calendar.clone();
-        aux.setTimeZone(tz);
+        Calendar aux = inTimeZone(calendar, tz);
 
-        return "" + aux.get(Calendar.HOUR_OF_DAY) + ":" + aux.get(Calendar.MINUTE);
+        return String.format("%02d:%02d", aux.get(Calendar.HOUR_OF_DAY), aux.get(Calendar.MINUTE));
     }
 
     static public String buildStringTime(final Date date) {
-        return new SimpleDateFormat("hh:mm").format(date);
+        return new SimpleDateFormat("HH:mm").format(date);
+    }
+
+    static private Calendar inTimeZone(final Calendar calendar, final TimeZone tz) {
+        Calendar result = (Calendar) calendar.clone();
+        result.getTimeInMillis(); // computes the instant from the fields in the original time zone, before changing it
+        result.setTimeZone(tz);
+
+        return result;
     }
 
     /*
